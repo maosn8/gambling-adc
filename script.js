@@ -222,3 +222,29 @@ mediaFilters.forEach(chip => {
     });
   });
 });
+
+// Auto-size horizontal vs vertical media cards based on natural aspect ratio
+mediaCards.forEach(card => {
+  const video = card.querySelector('video');
+  const img = card.querySelector('img');
+
+  if (video) {
+    const syncVideoAspect = () => {
+      if (video.videoWidth && video.videoHeight) {
+        card.classList.toggle('media-landscape', video.videoWidth > video.videoHeight);
+      }
+    };
+    if (video.readyState >= 1) syncVideoAspect();
+    video.addEventListener('loadedmetadata', syncVideoAspect);
+  }
+
+  if (img) {
+    const syncImgAspect = () => {
+      if (img.naturalWidth && img.naturalHeight) {
+        card.classList.toggle('media-landscape', img.naturalWidth > img.naturalHeight);
+      }
+    };
+    if (img.complete) syncImgAspect();
+    img.addEventListener('load', syncImgAspect);
+  }
+});
