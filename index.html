@@ -473,7 +473,7 @@
         <!-- Video 1 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata" poster="assets/media/stepper-driver-diagram.jpg">
+            <video controls preload="none" poster="assets/media/stepper-driver-diagram.jpg">
               <source src="assets/media/turn_and_deal.MOV" type="video/quicktime" />
               <source src="assets/media/turn_and_deal.mp4" type="video/mp4" />
             </video>
@@ -489,7 +489,7 @@
         <!-- Video 2 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata">
+            <video controls preload="none">
               <source src="assets/media/IMG_8387.MOV" type="video/quicktime" />
               <source src="assets/media/IMG_8387.mp4" type="video/mp4" />
             </video>
@@ -505,7 +505,7 @@
         <!-- Video 3 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata">
+            <video controls preload="none">
               <source src="assets/media/fsm_menu.MOV" type="video/quicktime" />
               <source src="assets/media/fsm_menu.mp4" type="video/mp4" />
             </video>
@@ -521,7 +521,7 @@
         <!-- Video 4 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata">
+            <video controls preload="none">
               <source src="assets/media/speaker_demo.MOV" type="video/quicktime" />
               <source src="assets/media/speaker_demo.mp4" type="video/mp4" />
             </video>
@@ -537,7 +537,7 @@
         <!-- Video 5 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata">
+            <video controls preload="none">
               <source src="assets/media/Motor_Ramping.MOV" type="video/quicktime" />
               <source src="assets/media/Motor_Ramping.mp4" type="video/mp4" />
             </video>
@@ -553,7 +553,7 @@
         <!-- Video 6 -->
         <div class="media-card" data-type="video">
           <div class="media-thumb video-thumb">
-            <video controls preload="metadata">
+            <video controls preload="none">
               <source src="assets/media/screen-menu-and-distance-sensor.MOV" type="video/quicktime" />
               <source src="assets/media/screen-menu-and-distance-sensor.mp4" type="video/mp4" />
             </video>
@@ -569,25 +569,33 @@
         <!-- Photo 1 -->
         <div class="media-card" data-type="photo">
           <div class="media-thumb photo-thumb">
-            <img src="assets/media/IMG_8388.jpg" onerror="this.src='assets/media/IMG_8388.HEIC'" alt="Gambling ADC Assembled Hardware Prototype" />
-            <span class="media-badge mono">PHOTO &bull; M3</span>
+            <img
+              src="assets/media/IMG_8388.jpg"
+              onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22><rect width=%22640%22 height=%22360%22 fill=%22%230b1017%22/><text x=%2250%25%22 y=%2248%25%22 fill=%22%23d4af37%22 font-family=%22monospace%22 font-size=%2218%22 text-anchor=%22middle%22>Awaiting assets/media/IMG_8388.jpg</text><text x=%2250%25%22 y=%2258%25%22 fill=%22%2394a3b8%22 font-family=%22monospace%22 font-size=%2213%22 text-anchor=%22middle%22>Upload prototype photo to assets/media/</text></svg>';"
+              alt="Gambling ADC Assembled Hardware Prototype"
+            />
+            <span class="media-badge mono">PHOTO • M3</span>
           </div>
           <div class="media-body">
-            <h4>Assembled Turret, Shooter &amp; RPi 5 Rig</h4>
+            <h4>Assembled Turret, Shooter & RPi 5 Rig</h4>
             <p>Full mechanical stack featuring the 3D-printed shooter housing, 608ZZ bearings, Dash #330 O-rings, and side-mounted Raspberry Pi 5.</p>
-            <span class="file-ref mono">assets/media/IMG_8388.HEIC (.jpg)</span>
+            <span class="file-ref mono">assets/media/IMG_8388.jpg</span>
           </div>
         </div>
-
+        
         <!-- Photo 2 -->
         <div class="media-card" data-type="photo">
           <div class="media-thumb photo-thumb">
-            <img src="assets/media/stepper-driver-diagram.jpg" alt="Turret and Card Shooter Stepper Driver Wiring Diagram" />
-            <span class="media-badge mono">SCHEMATIC &bull; DEV</span>
+            <img
+              src="assets/media/stepper-driver-diagram.jpg"
+              onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22><rect width=%22640%22 height=%22360%22 fill=%22%230b1017%22/><text x=%2250%25%22 y=%2248%25%22 fill=%22%23d4af37%22 font-family=%22monospace%22 font-size=%2218%22 text-anchor=%22middle%22>Awaiting assets/media/stepper-driver-diagram.jpg</text><text x=%2250%25%22 y=%2258%25%22 fill=%22%2394a3b8%22 font-family=%22monospace%22 font-size=%2213%22 text-anchor=%22middle%22>Upload wiring schematic to assets/media/</text></svg>';"
+              alt="Turret and Card Shooter Stepper Driver Wiring Diagram"
+            />
+            <span class="media-badge mono">SCHEMATIC • DEV</span>
           </div>
           <div class="media-body">
             <h4>Dual Stepper Driver Pinout Diagram</h4>
-            <p>Turret (P1.1 STEP, P1.8 DIR, P1.0) and Card Shooter (P0.12 STEP, P3.12 DIR, P0.15 RST/SLP) wiring schematic on the 12V &amp; 3.3V rails.</p>
+            <p>Turret (P1.1 STEP, P1.8 DIR, P1.0) and Card Shooter (P0.12 STEP, P3.12 DIR, P0.15 RST/SLP) wiring schematic on the 12V & 3.3V rails.</p>
             <span class="file-ref mono">assets/media/stepper-driver-diagram.jpg</span>
           </div>
         </div>
