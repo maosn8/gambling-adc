@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Top Navigation -->
@@ -42,7 +42,7 @@
       </div>
       <h1>Nobody Wants to Deal.<br /><span class="gold">So We Engineered the Table.</span></h1>
       <p class="hero-lead">
-        The <strong>Gambling Automatic Deck Controller (ADC)</strong> is an autonomous, vision-guided card-dealing turret built on the <strong>Infineon XMC4700</strong> and <strong>Raspberry Pi 5</strong>. It scans the room with computer vision and single-point LIDAR, locks onto every player’s polar coordinates, and fires cards at <strong>&le; 0.375 s/card</strong> with variable launch velocity and mid-deal jam recovery.
+        The <strong>Gambling Automatic Deck Controller (ADC)</strong> is an autonomous, vision-guided card-dealing turret built on the <strong>Infineon XMC4700</strong> and <strong>Raspberry Pi 5</strong>. It sweeps the table with MediaPipe face &amp; thumbs-up gesture recognition, locks onto every active player’s step angle, and deals Texas Hold’em or Euchre via a <strong>16 kHz CCU40 PWM</strong> flywheel and dual stepper drivetrain.
       </p>
       <div class="hero-actions">
         <a href="#simulator" class="btn btn-primary">Launch Interactive Demo</a>
@@ -67,9 +67,9 @@
           <div class="metric-sub">Standard Bicycle deck</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value mono">3.3V / 5V / 11.1V</div>
+          <div class="metric-value mono">3.3V / 5V / 12V</div>
           <div class="metric-label">3-Rail Power Bus</div>
-          <div class="metric-sub">2200 mAh 3S LiPo + gating</div>
+          <div class="metric-sub">Wall-powered DC + gating</div>
         </div>
       </div>
     </div>
@@ -86,19 +86,19 @@
 
       <div class="cards-grid three-col">
         <article class="feature-card">
-          <div class="card-icon mono">CV + LIDAR</div>
+          <div class="card-icon mono">CV + GESTURE</div>
           <h3>Zero-Accessory Player Scan</h3>
-          <p>During the startup sweep, a turret-mounted <strong>OV5647 5MP camera</strong> on the Raspberry Pi 5 detects player faces while a narrow-beam <strong>LIDAR-07-100W</strong> (&sim;2&deg; half-angle) logs exact radial distance from 0.2 m to 12 m.</p>
+          <p>During the 360&deg; CCW sweep, a turret-mounted <strong>OV5647 camera</strong> on the Raspberry Pi 5 runs MediaPipe <code>FaceDetector</code> and <code>GestureRecognizer</code>—centering each face and requiring a <strong>Thumbs-Up</strong> gesture to confirm active players while skipping bystanders.</p>
         </article>
         <article class="feature-card">
-          <div class="card-icon mono">CCU4 PWM</div>
-          <h3>Variable-Distance Launch</h3>
-          <p>Using the polar coordinates captured during the scan, the XMC4700 modulates a <strong>16 kHz CCU40 PWM</strong> signal to the DBH-12V H-bridge, adjusting flywheel RPM to land cards accurately for both close and far seats.</p>
+          <div class="card-icon mono">20-STATE FSM</div>
+          <h3>Mismatch Recovery &amp; Interpolation</h3>
+          <p>If CV detects a different headcount than configured, <code>STATE_MISMATCH_IN_NUM_PLAYERS</code> lets the operator accept the CV count or interpolate missing seats evenly around the first anchored player in <code>STATE_COMPUTE_POSITIONS</code>.</p>
         </article>
         <article class="feature-card">
-          <div class="card-icon mono">IR + ERU</div>
-          <h3>Break-Beam Jam Recovery</h3>
-          <p>Dual IR break-beam sensors verify every card exit in real time. If a card stalls or double-feeds mid-hand, the FSM halts immediately, alerts via the 20&times;4 LCD, and resumes on the exact interrupted player.</p>
+          <div class="card-icon mono">CCU40 + STEPPER</div>
+          <h3>Ramped Flywheel &amp; Card Feeder</h3>
+          <p>The XMC4700 drives a 3.7:1 geared turret stepper (70 steps/rev) and a 200-step card dispenser (<code>0&deg;&rarr;170&deg;&rarr;0&deg;</code>) through dual <strong>HW-134A</strong> stepper drivers, while ramping the <strong>16 kHz CCU40.CC42</strong> flywheel PWM over 2.0 s (DBH-12V H-bridge, &le;98% duty).</p>
         </article>
       </div>
 
@@ -107,19 +107,19 @@
         <div class="panel-box">
           <h3>Supported Card Games &amp; Modes</h3>
           <ul class="spec-list">
-            <li><strong>No-Limit Texas Hold’em:</strong> Deals 2 hole cards per player starting left of the dealer button, followed by button-triggered <em>Flop</em>, <em>Turn</em>, and <em>River</em> phases—plus support for &ldquo;running it&rdquo; multiple times.</li>
-            <li><strong>Euchre:</strong> Executes authentic 3-2 / 2-3 packet dealing patterns around detected seats with automatic dealer rotation.</li>
-            <li><strong>Player Discrepancy Handling:</strong> Dedicated FSM recovery states handle mismatches between manual player count and CV face detections.</li>
-            <li><strong>Idle Taunt Audio:</strong> XMC4700 12-bit DAC0 plays 16 kHz meme sound effects over DMA through an Adafruit PAM8302 Class-D amp when the table stalls.</li>
+            <li><strong>No-Limit Texas Hold’em (2–22 Players):</strong> Deals 2 hole cards per seat, then pauses in <code>STATE_IDLE</code> for button-triggered <em>Flop</em>, <em>Turn</em>, and <em>River</em> phases—plus dedicated multi-runout and <code>MISDEAL</code> deck-eject states.</li>
+            <li><strong>Euchre (4 Players):</strong> Executes authentic 3-2-3-2 / 2-3-2-3 packet dealing patterns across 4 confirmed seats at 50% flywheel duty.</li>
+            <li><strong>Startup Turret Alignment:</strong> On boot, <code>turret_align()</code> lets the operator jog the turret in 1-step or 10-step increments to zero position <code>0&deg;</code> before entering <code>STATE_CONFIG</code>.</li>
+            <li><strong>Linked-List DMA Sound Effects:</strong> XMC4700 12-bit <code>DAC0</code> streams 8 kHz audio clips (<code>fah</code>, <code>spongebob_fail</code>) via 16-block <code>GPDMA0</code> linked-list transfers through a PAM8302 Class-D amp.</li>
           </ul>
         </div>
         <div class="panel-box">
           <h3>EECS 373 Embedded Concepts</h3>
           <ul class="spec-list">
-            <li><strong>Multi-Channel USIC UART:</strong> Peer-to-peer 115200 8N1 link to RPi 5, 115200 8N1 telemetry from LIDAR-07-100W, and 9600 baud UI stream to Newhaven 20&times;4 LCD.</li>
-            <li><strong>CCU4 Hardware Timers:</strong> 16 kHz flywheel PWM speed control and 16 kHz DAC audio sample pacing.</li>
-            <li><strong>12-Bit DAC + DMA:</strong> Low-overhead waveform playback on <code>P14.8</code> with active-LOW amplifier shutdown (<code>P1.0</code>).</li>
-            <li><strong>GPIO, ERU &amp; Debounced Polling:</strong> Stepper microstepping control (<code>STEP/DIR/ENBL/FAULT</code>), 4-sample 5 ms pushbutton debouncing, and IR break-beam sensing.</li>
+            <li><strong>Multi-Channel USIC UART:</strong> <code>115200 8E1</code> (even parity, <code>0b10</code> sync-framed 1-byte protocol) to RPi 5 on <code>USIC0 Ch1</code>, and <code>57600 8N1</code> UI stream to the Newhaven 20&times;4 LCD on <code>USIC1 Ch0</code>.</li>
+            <li><strong>CCU4 Hardware Timers:</strong> <code>CCU40_CC42</code> 16 kHz flywheel PWM speed ramping (<code>DC_Motor.c</code>) and <code>CCU40_CC41</code> 8 kHz hardware pacing trigger for audio DMA.</li>
+            <li><strong>12-Bit Unsigned DAC + GPDMA0:</strong> Chained 16-block scatter-gather DMA transfers on <code>P14.8</code> (<code>SPEAKER_MAX_BLOCKS = 16</code>, silence = 2048).</li>
+            <li><strong>GPIO &amp; Edge-Debounced Keys:</strong> Dual stepper control (<code>STEP/DIR/SLEEP</code>) and 4 active-LOW pushbuttons (<code>P5.0</code>, <code>P5.2</code>, <code>P5.4</code>, <code>P5.6</code>) with 20 ms debounce &amp; rising-edge detection.</li>
           </ul>
         </div>
       </div>
@@ -139,14 +139,13 @@
         <div class="demo-left">
           <div class="lcd-bezel">
             <div class="lcd-header">
-              <span>NHD-0420D3Z &bull; 9600 UART</span>
-              <span id="fsmBadge" class="fsm-state-pill">STATE: IDLE_LOAD</span>
+              <span>NHD-0420D3Z &bull; 57600 UART</span>
+              <span id="fsmBadge" class="fsm-state-pill">TURRET_ALIGN</span>
             </div>
-            <pre class="lcd-screen" id="lcdScreen">====================
-  GAMBLING ADC v1.0 
- LOAD BICYCLE DECK  
-  PRESS [ENTER]     
-====================</pre>
+            <pre class="lcd-screen" id="lcdScreen">Align turret        
+Pos:0      Step:1   
+Up:+ Down:- Mid:done
+Misdeal: step size  </pre>
           </div>
 
           <div class="table-radar">
@@ -158,22 +157,22 @@
               <g class="seat" id="seat1" transform="translate(55,145)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P1</text>
-                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-52&deg; | 0.85m</text>
+                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-52&deg; | THUMB</text>
               </g>
               <g class="seat" id="seat2" transform="translate(125,82)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P2</text>
-                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-18&deg; | 1.15m</text>
+                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-18&deg; | THUMB</text>
               </g>
               <g class="seat" id="seat3" transform="translate(235,82)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P3</text>
-                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+21&deg; | 1.10m</text>
+                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+21&deg; | THUMB</text>
               </g>
               <g class="seat" id="seat4" transform="translate(305,145)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P4</text>
-                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+55&deg; | 0.80m</text>
+                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+55&deg; | SEAT 4</text>
               </g>
               <!-- Aim beam -->
               <line id="turretBeam" x1="180" y1="195" x2="180" y2="95" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
@@ -186,25 +185,26 @@
 
         <div class="demo-right">
           <div class="step-buttons" id="demoStepButtons">
-            <button class="step-btn active" data-step="0">1. Load Deck (&lt;10s)</button>
-            <button class="step-btn" data-step="1">2. Select Hold’em (4P)</button>
-            <button class="step-btn" data-step="2">3. CV + LIDAR Sweep</button>
-            <button class="step-btn" data-step="3">4. Deal Hole Cards</button>
-            <button class="step-btn" data-step="4">5. Break-Beam Jam Test</button>
-            <button class="step-btn" data-step="5">6. Flop / Turn / River</button>
-            <button class="step-btn" data-step="6">7. Idle Taunt &amp; Euchre</button>
+            <button class="step-btn active" data-step="0">1. Align Turret</button>
+            <button class="step-btn" data-step="1">2. Config Menu</button>
+            <button class="step-btn" data-step="2">3. CV + Thumbs-Up</button>
+            <button class="step-btn" data-step="3">4. Mismatch / Interp</button>
+            <button class="step-btn" data-step="4">5. Load &amp; Deal</button>
+            <button class="step-btn" data-step="5">6. Post-Deal Idle</button>
+            <button class="step-btn" data-step="6">7. Flop / Turn / River</button>
+            <button class="step-btn" data-step="7">8. Next Hand &amp; Eject</button>
           </div>
 
           <div class="step-detail-card" id="stepDetailCard">
-            <div class="step-meta mono" id="stepMeta">STEP 01 / 07 &bull; MECHANICAL HOPPER</div>
-            <h3 id="stepTitle">Quick-Load Bicycle Deck Hopper</h3>
+            <div class="step-meta mono" id="stepMeta">MAIN.C &bull; STARTUP CALIBRATION</div>
+            <h3 id="stepTitle">Manual Turret Zeroing (turret_align)</h3>
             <p id="stepDesc">
-              The operator drops a standard shuffled Bicycle deck into the spring-tensioned feed hopper in under 10 seconds and powers on the 3S LiPo rail. The XMC4700 initializes USIC UART channels, CCU4 timers, and displays the startup prompt on the 20&times;4 LCD.
+              Before entering the FSM, <code>turret_align()</code> in <code>main.c</code> lets the operator jog the turret CW/CCW using Up/Down and toggle 1-step or 10-step increments with Misdeal. Pressing Middle calls <code>stepper_init()</code> to lock position <code>0</code> as the board reference.
             </p>
             <div class="telemetry-row mono" id="stepTelemetry">
-              <span>Flywheel PWM: 0%</span>
-              <span>RPi 5: STANDBY</span>
-              <span>PAM8302 SD: LOW (Muted)</span>
+              <span>LCD: 57600 8N1 (P2.14)</span>
+              <span>Granularity: 1 / 10 steps</span>
+              <span>RPi 5: LOWPOWER</span>
             </div>
           </div>
         </div>
@@ -218,7 +218,7 @@
       <div class="section-header">
         <span class="section-tag">03 // EMBEDDED ARCHITECTURE &amp; WIRING</span>
         <h2>XMC4700 Relax Lite V1 Interconnect</h2>
-        <p>8 integrated subsystems, 40 connection leads, and clean voltage isolation across 3.3V logic, 5.0V peripherals, and 11.1V VBAT motor rails.</p>
+        <p>Integrated subsystems across 3.3V CMOS logic, 5.0V peripherals, and 12V wall-powered motor rails.</p>
       </div>
 
       <!-- Architecture Diagram SVG -->
@@ -226,53 +226,53 @@
         <svg viewBox="0 0 920 390" class="arch-svg" role="img" aria-label="Gambling ADC Hardware Block Diagram">
           <!-- Power Rail Header -->
           <rect x="20" y="16" width="880" height="58" rx="10" fill="#131b26" stroke="#263345" />
-          <text x="40" y="42" fill="#d4af37" font-family="JetBrains Mono" font-size="13" font-weight="700">POWER DISTRIBUTION: Gens Ace 3S 2200 mAh LiPo (11.1V Nominal, XT60)</text>
-          <text x="40" y="61" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">VBAT Direct (11.1V) &rarr; Stepper &amp; Flywheel Drivers   |   5V Logic Buck (3A) &rarr; XMC4700, LCD, LIDAR, Amp   |   5V Pi Buck (5A) &rarr; RPi 5 + 2&times; Cameras</text>
+          <text x="40" y="42" fill="#d4af37" font-family="JetBrains Mono" font-size="13" font-weight="700">POWER DISTRIBUTION: 12V &amp; 5V Wall-Powered DC Rails (Common Ground Bus)</text>
+          <text x="40" y="61" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">12V Motor Rail &rarr; HW-134A &amp; DBH-12V Drivers   |   5V Logic Rail &rarr; XMC4700, LCD, PAM8302 Amp   |   5V Pi Supply &rarr; RPi 5 + OV5647 Camera</text>
 
-          <!-- Left Column: Vision & Sensing -->
+          <!-- Left Column: Vision & Inputs -->
           <rect x="20" y="96" width="250" height="82" rx="10" fill="#111822" stroke="#10b981" stroke-width="1.5" />
-          <text x="36" y="120" fill="#10b981" font-family="JetBrains Mono" font-size="12" font-weight="700">Raspberry Pi 5 (1 GB)</text>
-          <text x="36" y="138" fill="#cbd5e1" font-size="11">2&times; OV5647 5MP CSI-2 Cameras</text>
-          <text x="36" y="156" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">Face Sweep + Card ID &bull; Low-Pwr Idle</text>
+          <text x="36" y="120" fill="#10b981" font-family="JetBrains Mono" font-size="12" font-weight="700">Raspberry Pi 5</text>
+          <text x="36" y="138" fill="#cbd5e1" font-size="11">OV5647 CSI-2 Camera (640&times;480)</text>
+          <text x="36" y="156" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">MediaPipe Face + Thumbs-Up &bull; LowPwr</text>
 
           <rect x="20" y="194" width="250" height="82" rx="10" fill="#111822" stroke="#38bdf8" stroke-width="1.5" />
-          <text x="36" y="218" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">LIDAR-07-100W ToF</text>
-          <text x="36" y="236" fill="#cbd5e1" font-size="11">Single-Point IR Distance (&sim;2&deg; beam)</text>
-          <text x="36" y="254" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">0.2–12 m &bull; &plusmn;5 cm &bull; 3.3V UART</text>
+          <text x="36" y="218" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">XMC &harr; RPi Sync UART</text>
+          <text x="36" y="236" fill="#cbd5e1" font-size="11">USIC0 Ch1 (/dev/ttyAMA0)</text>
+          <text x="36" y="254" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">115200 8E1 &bull; P3.13 TX / P6.3 RX</text>
 
           <rect x="20" y="292" width="250" height="82" rx="10" fill="#111822" stroke="#94a3b8" stroke-width="1.2" />
-          <text x="36" y="316" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12" font-weight="700">2&times; IR Break-Beams + 5&times; Keys</text>
-          <text x="36" y="334" fill="#cbd5e1" font-size="11">Card Exit Count &amp; Jam Interlock</text>
-          <text x="36" y="352" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">Active-LOW Pull-Ups &bull; 5ms Debounce</text>
+          <text x="36" y="316" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12" font-weight="700">4&times; Tactile Pushbuttons</text>
+          <text x="36" y="334" fill="#cbd5e1" font-size="11">Up, Middle, Down &amp; Misdeal</text>
+          <text x="36" y="352" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P5.0/P5.2/P5.4/P5.6 &bull; 20ms Debounce</text>
 
           <!-- Center Core: XMC4700 -->
           <rect x="335" y="116" width="250" height="238" rx="14" fill="#16202e" stroke="#d4af37" stroke-width="2.2" />
           <text x="460" y="148" text-anchor="middle" fill="#d4af37" font-family="JetBrains Mono" font-size="15" font-weight="700">INFINEON XMC4700</text>
           <text x="460" y="168" text-anchor="middle" fill="#cbd5e1" font-size="11">Relax Lite Kit (ARM Cortex-M4F)</text>
           <line x1="355" y1="182" x2="565" y2="182" stroke="#2d3b4e" />
-          <text x="355" y="204" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; Super-Loop Deterministic FSM</text>
-          <text x="355" y="224" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; USIC0/1 UART (115.2k &amp; 9.6k)</text>
-          <text x="355" y="244" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; CCU40 16 kHz Flywheel PWM</text>
-          <text x="355" y="264" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; DAC0 + DMA 16 kHz Audio Out</text>
-          <text x="355" y="284" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; Stepper Ramp &amp; Polar Solver</text>
-          <text x="355" y="304" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; ERU Fault &amp; Reset ISR</text>
+          <text x="355" y="204" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; 20-State Deterministic FSM</text>
+          <text x="355" y="224" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; USIC0/1 UART (115.2k 8E1 &amp; 57.6k)</text>
+          <text x="355" y="244" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; CCU40.CC42 16 kHz Flywheel PWM</text>
+          <text x="355" y="264" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; DAC0 + GPDMA0 8 kHz Audio</text>
+          <text x="355" y="284" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; 3.7:1 Gear &amp; Seat Interpolator</text>
+          <text x="355" y="304" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; Edge-Triggered Button Polling</text>
           <text x="460" y="336" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">3.3V CMOS LOGIC DOMAIN</text>
 
           <!-- Right Column: Actuators & UI -->
           <rect x="650" y="96" width="250" height="82" rx="10" fill="#111822" stroke="#f59e0b" stroke-width="1.5" />
-          <text x="666" y="120" fill="#f59e0b" font-family="JetBrains Mono" font-size="12" font-weight="700">Pololu MP6500 &times;2</text>
-          <text x="666" y="138" fill="#cbd5e1" font-size="11">NEMA 17 Turret &amp; Feed Steppers</text>
-          <text x="666" y="156" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">17HS19 &amp; 17HS16 &bull; 11.1V VMOT</text>
+          <text x="666" y="120" fill="#f59e0b" font-family="JetBrains Mono" font-size="12" font-weight="700">HW-134A Steppers &times;2</text>
+          <text x="666" y="138" fill="#cbd5e1" font-size="11">Turret (3.7:1) &amp; Feeder (200-step)</text>
+          <text x="666" y="156" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P1.0/1.1/1.8 &bull; P3.12/0.12/0.15</text>
 
           <rect x="650" y="194" width="250" height="82" rx="10" fill="#111822" stroke="#ef4444" stroke-width="1.5" />
           <text x="666" y="218" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="700">DBH-12V H-Bridge</text>
-          <text x="666" y="236" fill="#cbd5e1" font-size="11">37GB-520-30F 12V Flywheel Motor</text>
-          <text x="666" y="254" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P0.13 PWM &le;98% &bull; 10k Fail-Safe</text>
+          <text x="666" y="236" fill="#cbd5e1" font-size="11">12V Flywheel DC Motor (&le;98%)</text>
+          <text x="666" y="254" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P0.13 CCU40.OUT2 &bull; 2.0s Ramp</text>
 
           <rect x="650" y="292" width="250" height="82" rx="10" fill="#111822" stroke="#a855f7" stroke-width="1.5" />
           <text x="666" y="316" fill="#c084fc" font-family="JetBrains Mono" font-size="12" font-weight="700">NHD 20&times;4 LCD + PAM8302</text>
           <text x="666" y="334" fill="#cbd5e1" font-size="11">Blue Serial LCD + 3W HiBox Speaker</text>
-          <text x="666" y="352" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P2.14 UART TX &bull; P14.8 DAC0 Audio</text>
+          <text x="666" y="352" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P2.14 57.6k TX &bull; P14.8 DAC0 DMA</text>
 
           <!-- Connector Lines -->
           <line x1="270" y1="137" x2="335" y2="170" stroke="#10b981" stroke-width="2" />
@@ -288,10 +288,10 @@
       <!-- Filterable Pinout Table -->
       <div class="pinout-controls">
         <div class="filter-group" id="pinoutFilters">
-          <button class="filter-chip active" data-filter="all">All Subsystems (18 Leads)</button>
-          <button class="filter-chip" data-filter="uart">UART / Vision / LIDAR</button>
-          <button class="filter-chip" data-filter="motion">Stepper &amp; Flywheel Motion</button>
-          <button class="filter-chip" data-filter="ui">LCD, Audio DAC &amp; Buttons</button>
+          <button class="filter-chip active" data-filter="all">All Subsystems (9 Rows)</button>
+          <button class="filter-chip" data-filter="uart">RPi 5 &amp; Debug UART</button>
+          <button class="filter-chip" data-filter="motion">Steppers &amp; Flywheel</button>
+          <button class="filter-chip" data-filter="ui">LCD, Audio DMA &amp; Buttons</button>
         </div>
       </div>
 
@@ -310,72 +310,65 @@
             <tr data-cat="uart">
               <td><strong>Raspberry Pi 5</strong></td>
               <td class="mono">Pin 8 (GPIO14 TXD)</td>
-              <td class="mono">D0 (P6.3 / P2.15)</td>
-              <td class="mono">USIC0 RXD</td>
-              <td>3.3V UART 115200 8N1: Transmits detected player angles &amp; card IDs</td>
+              <td class="mono">P6.3 (DX0)</td>
+              <td class="mono">USIC0 Ch1 RXD</td>
+              <td>3.3V UART 115200 8E1 (Even Parity): Streams <code>0b10</code> sync byte (<code>player</code>, <code>skip</code>, <code>move</code>, <code>speed</code>)</td>
             </tr>
             <tr data-cat="uart">
               <td><strong>Raspberry Pi 5</strong></td>
               <td class="mono">Pin 10 (GPIO15 RXD)</td>
-              <td class="mono">D1 (P3.13 / P2.14)</td>
-              <td class="mono">USIC0 DOUT0</td>
-              <td>3.3V UART 115200 8N1: Receives scan/capture &amp; idle commands from XMC</td>
+              <td class="mono">P3.13 (ALT2)</td>
+              <td class="mono">USIC0 Ch1 DOUT0</td>
+              <td>3.3V UART 115200 8E1: Sends <code>enable</code>, scan <code>dir</code> (CW/CCW), and <code>reset</code> every ~40 ms</td>
             </tr>
             <tr data-cat="uart">
-              <td><strong>LIDAR-07-100W</strong></td>
-              <td class="mono">Pin 5 (TX) / Pin 6 (RX)</td>
-              <td class="mono">P0.5 / P0.4</td>
-              <td class="mono">USIC1 Ch1 UART</td>
-              <td>3.3V UART 115200 8N1: Single-shot triggers &amp; mm distance packets</td>
+              <td><strong>Debug Console</strong></td>
+              <td class="mono">J-Link VCOM</td>
+              <td class="mono">P1.4 / P1.5</td>
+              <td class="mono">USIC0 Ch0 UART</td>
+              <td>115200 8N1: ModusToolbox BSP debug UART with RX interrupt handler</td>
             </tr>
             <tr data-cat="motion">
-              <td><strong>Pololu MP6500 (Turret)</strong></td>
-              <td class="mono">STEP / DIR</td>
-              <td class="mono">D3 (P1.1) / D4 (P1.8)</td>
-              <td class="mono">GPIO / Ramped Pulse</td>
-              <td>3.3V Logic: Variable-rate step pulses + CW/CCW direction control</td>
+              <td><strong>HW-134A (Turret)</strong></td>
+              <td class="mono">STEP / DIR / SLEEP</td>
+              <td class="mono">P1.1 / P1.0 / P1.8</td>
+              <td class="mono">GPIO Push-Pull</td>
+              <td>70 steps/rev &times; 3.7:1 gearbox; 8 ms scan step, 60 ms slow / 8 ms fast face tracking</td>
             </tr>
             <tr data-cat="motion">
-              <td><strong>Pololu MP6500 (Turret)</strong></td>
-              <td class="mono">ENBL / FAULT</td>
-              <td class="mono">D7 (P1.9) / D8 (P1.7)</td>
-              <td class="mono">GPIO / ERU IRQ</td>
-              <td>Active-LOW enable (power save) &amp; 10k pull-up thermal/overcurrent fault</td>
-            </tr>
-            <tr data-cat="motion">
-              <td><strong>Pololu MP6500 (Feeder)</strong></td>
-              <td class="mono">STEP / DIR / RST</td>
+              <td><strong>HW-134A (Card Dispenser)</strong></td>
+              <td class="mono">STEP / DIR / SLEEP</td>
               <td class="mono">P0.12 / P3.12 / P0.15</td>
-              <td class="mono">GPIO Output</td>
-              <td>3.3V Logic: 17HS16-2004S1 single-card feed indexer into flywheel</td>
+              <td class="mono">GPIO Push-Pull</td>
+              <td>200 steps/rev (1:1); reciprocates <code>0&deg; &rarr; 170&deg; &rarr; 0&deg;</code> to feed each card into flywheel</td>
             </tr>
             <tr data-cat="motion">
               <td><strong>DBH-12V H-Bridge</strong></td>
               <td class="mono">IN1 (Ch A) / IN2</td>
-              <td class="mono">P0.13 / GND</td>
-              <td class="mono">CCU40.OUT2 (16 kHz)</td>
-              <td>3.3V PWM (&le;98% duty) with 10k pull-down fail-safe; IN2 tied LOW</td>
+              <td class="mono">P0.13 (ALT3) / GND</td>
+              <td class="mono">CCU40.CC42 (16 kHz)</td>
+              <td>3.3V PWM (&le;98% duty, 2.0 s ramp): 0.30 duty for Hold’em hole cards, 0.50 for Euchre &amp; board</td>
             </tr>
             <tr data-cat="ui">
               <td><strong>Newhaven 20&times;4 LCD</strong></td>
               <td class="mono">Pin 1 (RX)</td>
-              <td class="mono">P2.14 / D10 (P1.10)</td>
-              <td class="mono">USIC UART TX (9600)</td>
-              <td>3.3V direct serial ASCII &amp; cursor commands on menu/state transitions</td>
+              <td class="mono">P2.14 (ALT2)</td>
+              <td class="mono">USIC1 Ch0 DOUT0</td>
+              <td>3.3V UART 57600 8N1: <code>0xFE</code> escape commands + wrapped status menus</td>
             </tr>
             <tr data-cat="ui">
-              <td><strong>Adafruit PAM8302 Amp</strong></td>
-              <td class="mono">A+ / A- / SD</td>
-              <td class="mono">P14.8 / AGND / P1.0</td>
-              <td class="mono">DAC0 (12-bit) + GPIO</td>
-              <td>16 kHz DMA audio waveform out; P1.0 active-LOW mute when idle</td>
+              <td><strong>PAM8302 Amp &amp; Speaker</strong></td>
+              <td class="mono">A+ / A-</td>
+              <td class="mono">P14.8 / AGND</td>
+              <td class="mono">DAC0 Ch0 + GPDMA0 Ch0</td>
+              <td>8 kHz unsigned 12-bit audio triggered by <code>CCU40_CC41</code> via 16-block DMA linked list</td>
             </tr>
             <tr data-cat="ui">
-              <td><strong>User Pushbuttons (5&times;)</strong></td>
-              <td class="mono">UP / ENTER / BACK</td>
-              <td class="mono">P5.0, P5.2, GPIO</td>
-              <td class="mono">Internal Pull-Up</td>
-              <td>Active-LOW switches with 4-sample debounce @ 5 ms period</td>
+              <td><strong>User Pushbuttons (4&times;)</strong></td>
+              <td class="mono">UP / MID / DOWN / MISDEAL</td>
+              <td class="mono">P5.0, P5.2, P5.4, P5.6</td>
+              <td class="mono">GPIO Pull-Up Input</td>
+              <td>Active-LOW switches with 20 ms debounce &amp; rising-edge detection (<code>buttons_read</code>)</td>
             </tr>
           </tbody>
         </table>
@@ -388,67 +381,67 @@
     <div class="container">
       <div class="section-header">
         <span class="section-tag">04 // POWER ENGINEERING</span>
-        <h2>3S LiPo Budget &amp; Power-Gating Strategy</h2>
-        <p>Running every load continuously draws 17.75 W (1.10 hours on a 2200 mAh 3S LiPo). Toggle our firmware power-gating optimizations below to see how we exceed the 3-hour runtime target.</p>
+        <h2>Wall-Powered Rails &amp; Power-Gating Strategy</h2>
+        <p>The final rig runs directly off wall power for unlimited tabletop sessions, while firmware power-gating cuts idle draw and motor heating. Toggle our optimizations below to inspect active power draw.</p>
       </div>
 
       <div class="power-grid">
         <div class="power-bars-card">
-          <h3>Typical Power Share by Subsystem (17.75 W Continuous Baseline)</h3>
+          <h3>Typical Power Share by Subsystem (17.75 W Full Load)</h3>
           <div class="bar-item">
-            <div class="bar-label"><span>Turret &amp; Feed Steppers (11.1V VBAT)</span><span class="mono">7.22 W (40.7%)</span></div>
+            <div class="bar-label"><span>Turret &amp; Feed Steppers (12V Rail)</span><span class="mono">7.22 W (40.7%)</span></div>
             <div class="bar-track"><div class="bar-fill gold-fill" style="width: 40.7%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>Flywheel DC Motor + DBH-12V</span><span class="mono">3.33 W (18.8%)</span></div>
+            <div class="bar-label"><span>Flywheel DC Motor + DBH-12V (12V Rail)</span><span class="mono">3.33 W (18.8%)</span></div>
             <div class="bar-track"><div class="bar-fill emerald-fill" style="width: 18.8%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>Raspberry Pi 5 (1 GB)</span><span class="mono">3.00 W (16.9%)</span></div>
+            <div class="bar-label"><span>Raspberry Pi 5 (5V Rail)</span><span class="mono">3.00 W (16.9%)</span></div>
             <div class="bar-track"><div class="bar-fill blue-fill" style="width: 16.9%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>Dual OV5647 CSI-2 Cameras</span><span class="mono">1.32 W (7.4%)</span></div>
+            <div class="bar-label"><span>OV5647 CSI-2 Camera Pipeline</span><span class="mono">1.32 W (7.4%)</span></div>
             <div class="bar-track"><div class="bar-fill purple-fill" style="width: 7.4%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>Buck Conversion Losses (85% eff.)</span><span class="mono">1.08 W (6.1%)</span></div>
+            <div class="bar-label"><span>Regulation &amp; Conversion Overhead</span><span class="mono">1.08 W (6.1%)</span></div>
             <div class="bar-track"><div class="bar-fill slate-fill" style="width: 6.1%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>XMC4700 + LIDAR + LCD + PAM8302</span><span class="mono">1.81 W (10.2%)</span></div>
+            <div class="bar-label"><span>XMC4700 + 20&times;4 LCD + PAM8302 Amp</span><span class="mono">1.81 W (10.2%)</span></div>
             <div class="bar-track"><div class="bar-fill slate-fill" style="width: 10.2%"></div></div>
           </div>
         </div>
 
         <div class="power-sim-card">
-          <h3>Interactive Runtime Estimator</h3>
-          <p class="small-note">Gens Ace 3S 2200 mAh LiPo (11.1V nominal, 80% usable capacity = <strong>19.54 Wh</strong>)</p>
+          <h3>Interactive Power-Gating Estimator</h3>
+          <p class="small-note">Wall-powered 3-rail DC architecture (<strong>12V motor rail</strong>, <strong>5V RPi/logic rails</strong>, and <strong>3.3V MCU CMOS domain</strong>)</p>
 
           <label class="toggle-row">
             <input type="checkbox" id="gatePi" checked />
-            <span><strong>RPi 5 Low-Power Mode Post-Scan:</strong> Unload CV models &amp; cameras after startup sweep (-3.85 W avg)</span>
+            <span><strong>RPi 5 Low-Power Mode Post-Scan:</strong> Stop camera &amp; CV inference when <code>enable=0</code> (-3.85 W avg)</span>
           </label>
           <label class="toggle-row">
             <input type="checkbox" id="gateSteppers" checked />
-            <span><strong>Stepper Driver Idle Disable:</strong> De-assert MP6500 ENBL between dealing rounds (-5.80 W avg)</span>
+            <span><strong>Stepper Driver Idle Disable:</strong> Pull HW-134A <code>SLEEP</code> lines LOW between dealing rounds (-5.80 W avg)</span>
           </label>
           <label class="toggle-row">
             <input type="checkbox" id="gateFlywheel" checked />
-            <span><strong>Flywheel Spin-Down Between Streets:</strong> Coast flywheel during betting intervals (-2.65 W avg)</span>
+            <span><strong>Flywheel Spin-Down Between Streets:</strong> Ramp <code>CCU40.CC42</code> to 0% duty during betting (-2.65 W avg)</span>
           </label>
 
           <div class="runtime-readout">
             <div>
-              <span class="readout-label">AVG SYSTEM DRAW</span>
+              <span class="readout-label">AVG IDLE / ACTIVE DRAW</span>
               <span class="readout-num mono" id="avgWattsOut">5.45 W</span>
             </div>
             <div>
-              <span class="readout-label">ESTIMATED BATTERY LIFE</span>
-              <span class="readout-num mono emerald" id="runtimeOut">3.58 hrs</span>
+              <span class="readout-label">POWER SAVED</span>
+              <span class="readout-num mono emerald" id="runtimeOut">69.3%</span>
             </div>
           </div>
-          <div class="target-status pass" id="targetStatus">PASS: Exceeds 3.0 hr EECS 373 Requirement</div>
+          <div class="target-status pass" id="targetStatus">WALL-POWERED &amp; GATED: -12.30 W Idle Heat Reduction</div>
         </div>
       </div>
     </div>
@@ -528,7 +521,7 @@
           </div>
           <div class="media-body">
             <h4>DMA Audio &amp; Idle Taunt Sound Effects</h4>
-            <p>XMC4700 DAC0 driving the Adafruit PAM8302 Class-D amp and HiBox 3070-K speaker with 16 kHz audio clips.</p>
+            <p>XMC4700 DAC0 driving the Adafruit PAM8302 Class-D amp and HiBox 3070-K speaker with 8 kHz DMA audio clips.</p>
             <span class="file-ref mono">assets/media/speaker_demo.mp4</span>
           </div>
         </div>
@@ -593,8 +586,8 @@
             <span class="media-badge mono">PHOTO &bull; BUILD</span>
           </div>
           <div class="media-body">
-            <h4>Soldered Dual Stepper Driver Board</h4>
-            <p>Custom hand-soldered carrier board consolidating both stepper driver modules—Turret (P1.1 STEP, P1.0 DIR, P1.8 RST/SLP) and Card Shooter (P0.12 STEP, P3.12 DIR, P0.15 RST/SLP)—alongside the 12V motor power, 3.3V logic, and common ground buses wired to the XMC4700.</p>
+            <h4>Soldered Dual HW-134A Stepper Board</h4>
+            <p>Custom hand-soldered carrier board consolidating both HW-134A stepper driver modules—Turret (P1.1 STEP, P1.0 DIR, P1.8 RST/SLP) and Card Shooter (P0.12 STEP, P3.12 DIR, P0.15 RST/SLP)—alongside the 12V motor power, 3.3V logic, and common ground buses wired to the XMC4700.</p>
             <span class="file-ref mono">assets/media/soldered-board.jpg</span>
           </div>
         </div>
@@ -614,13 +607,13 @@
           <div class="timeline-date mono">OCT 28, 2026</div>
           <div class="timeline-content">
             <h4>Revised Proposal &amp; Architecture Pivot</h4>
-            <p>Transitioned from discrete AI vision cameras to a dual-CSI Raspberry Pi 5 vision coprocessor over peer-to-peer 115200 baud UART, and finalized the 3-rail LiPo power budget.</p>
+            <p>Transitioned from discrete AI vision cameras to a Raspberry Pi 5 vision coprocessor over peer-to-peer 115200 baud UART, and designed the 3-rail power architecture (later migrated to wall power).</p>
           </div>
         </div>
         <div class="timeline-item">
           <div class="timeline-date mono">NOV 16, 2026</div>
           <div class="timeline-content">
-            <h4>Milestone 1 — SubsystemBring-Up</h4>
+            <h4>Milestone 1 — Subsystem Bring-Up</h4>
             <p>Validated 20&times;4 serial LCD menu, LIDAR-07-100W distance telemetry, CCU40 flywheel motor ramping, NEMA 17 stepper drivers, and 3D-printed card shooter mechanics.</p>
           </div>
         </div>
@@ -656,21 +649,21 @@
           <div class="avatar mono">JH</div>
           <h3>Jun Hong</h3>
           <div class="role">Motion Control &amp; Mechanical CAD</div>
-          <p>NEMA 17 stepper drivers, planetary gearbox &amp; turret CAD mounts, IR break-beam sensor integration.</p>
+          <p>HW-134A NEMA 17 stepper drivers, planetary gearbox &amp; turret CAD mounts, IR break-beam sensor integration.</p>
           <a href="mailto:junehong@umich.edu" class="email-link mono">junehong@umich.edu</a>
         </div>
         <div class="team-card">
           <div class="avatar mono">DS</div>
           <h3>David Shi</h3>
           <div class="role">Shooter, Audio DMA &amp; LIDAR</div>
-          <p>Flywheel card-launcher control, DMA 16 kHz audio driver, LIDAR-07-100W driver, moving dealer logic.</p>
+          <p>Flywheel card-launcher control, DMA 8 kHz audio driver, LIDAR-07-100W driver, moving dealer logic.</p>
           <a href="mailto:shidavid@umich.edu" class="email-link mono">shidavid@umich.edu</a>
         </div>
         <div class="team-card">
           <div class="avatar mono">MS</div>
           <h3>Mason Staszel</h3>
           <div class="role">FSM Architecture, UI &amp; Power</div>
-          <p>Core finite state machine firmware, 20&times;4 LCD menu system, 3S LiPo power distribution &amp; XMC4700 pinout.</p>
+          <p>Core finite state machine firmware, 20&times;4 LCD menu system, 12V/5V/3.3V wall power distribution &amp; XMC4700 pinout.</p>
           <a href="mailto:staszelm@umich.edu" class="email-link mono">staszelm@umich.edu</a>
         </div>
         <div class="team-card">
@@ -696,6 +689,6 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
