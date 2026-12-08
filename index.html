@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Top Navigation -->
@@ -23,7 +23,7 @@
       <nav class="nav-links" id="navLinks">
         <a href="#overview">Overview</a>
         <a href="#simulator">Expo Demo</a>
-        <a href="#architecture">Hardware &amp; Pinout</a>
+        <a href="#architecture">Hardware + Pinout</a>
         <a href="#power">Power Budget</a>
         <a href="#media">Media Gallery</a>
         <a href="#milestones">Milestones</a>
@@ -42,7 +42,7 @@
       </div>
       <h1>Nobody Wants to Deal.<br /><span class="gold">So We Engineered the Table.</span></h1>
       <p class="hero-lead">
-        The <strong>Gambling Automatic Deck Controller (ADC)</strong> is an autonomous, vision-guided card-dealing turret built on the <strong>Infineon XMC4700</strong> and <strong>Raspberry Pi 5</strong>. It sweeps the table with MediaPipe face &amp; thumbs-up gesture recognition, locks onto every active player’s step angle, and deals Texas Hold’em or Euchre via a <strong>16 kHz CCU40 PWM</strong> flywheel and dual stepper drivetrain.
+        The <strong>Gambling Automatic Deck Controller (ADC)</strong> is an autonomous, vision-guided card-dealing turret built on the <strong>Infineon XMC4700</strong> and <strong>Raspberry Pi 5</strong>. It sweeps the table with MediaPipe face and thumbs-up gesture recognition, locks onto every active player’s step angle, and deals Texas Hold’em or Euchre via a <strong>16 kHz CCU40 PWM</strong> flywheel and dual stepper drivetrain.
       </p>
       <div class="hero-actions">
         <a href="#simulator" class="btn btn-primary">Launch Interactive Demo</a>
@@ -92,12 +92,12 @@
         </article>
         <article class="feature-card">
           <div class="card-icon mono">20-STATE FSM</div>
-          <h3>Mismatch Recovery &amp; Interpolation</h3>
+          <h3>Mismatch Recovery and Interpolation</h3>
           <p>If CV detects a different headcount than configured, <code>STATE_MISMATCH_IN_NUM_PLAYERS</code> lets the operator accept the CV count or interpolate missing seats evenly around the first anchored player in <code>STATE_COMPUTE_POSITIONS</code>.</p>
         </article>
         <article class="feature-card">
           <div class="card-icon mono">CCU40 + STEPPER</div>
-          <h3>Ramped Flywheel &amp; Card Feeder</h3>
+          <h3>Ramped Flywheel and Card Feeder</h3>
           <p>The XMC4700 drives a 3.7:1 geared turret stepper (70 steps/rev) and a 200-step card dispenser (<code>0&deg;&rarr;170&deg;&rarr;0&deg;</code>) through dual <strong>HW-134A</strong> stepper drivers, while ramping the <strong>16 kHz CCU40.CC42</strong> flywheel PWM over 2.0 s (DBH-12V H-bridge, &le;98% duty).</p>
         </article>
       </div>
@@ -105,7 +105,7 @@
       <!-- Supported Games & Course Alignment -->
       <div class="split-panel">
         <div class="panel-box">
-          <h3>Supported Card Games &amp; Modes</h3>
+          <h3>Supported Card Games and Modes</h3>
           <ul class="spec-list">
             <li><strong>No-Limit Texas Hold’em (2–22 Players):</strong> Deals 2 hole cards per seat, then pauses in <code>STATE_IDLE</code> for button-triggered <em>Flop</em>, <em>Turn</em>, and <em>River</em> phases—plus dedicated multi-runout and <code>MISDEAL</code> deck-eject states.</li>
             <li><strong>Euchre (4 Players):</strong> Executes authentic 3-2-3-2 / 2-3-2-3 packet dealing patterns across 4 confirmed seats at 50% flywheel duty.</li>
@@ -119,7 +119,7 @@
             <li><strong>Multi-Channel USIC UART:</strong> <code>115200 8E1</code> (even parity, <code>0b10</code> sync-framed 1-byte protocol) to RPi 5 on <code>USIC0 Ch1</code>, and <code>57600 8N1</code> UI stream to the Newhaven 20&times;4 LCD on <code>USIC1 Ch0</code>.</li>
             <li><strong>CCU4 Hardware Timers:</strong> <code>CCU40_CC42</code> 16 kHz flywheel PWM speed ramping (<code>DC_Motor.c</code>) and <code>CCU40_CC41</code> 8 kHz hardware pacing trigger for audio DMA.</li>
             <li><strong>12-Bit Unsigned DAC + GPDMA0:</strong> Chained 16-block scatter-gather DMA transfers on <code>P14.8</code> (<code>SPEAKER_MAX_BLOCKS = 16</code>, silence = 2048).</li>
-            <li><strong>GPIO &amp; Edge-Debounced Keys:</strong> Dual stepper control (<code>STEP/DIR/SLEEP</code>) and 4 active-LOW pushbuttons (<code>P5.0</code>, <code>P5.2</code>, <code>P5.4</code>, <code>P5.6</code>) with 20 ms debounce &amp; rising-edge detection.</li>
+            <li><strong>GPIO and Edge-Debounced Keys:</strong> Dual stepper control (<code>STEP/DIR/SLEEP</code>) and 4 active-LOW pushbuttons (<code>P5.0</code>, <code>P5.2</code>, <code>P5.4</code>, <code>P5.6</code>) with 20 ms debounce and rising-edge detection.</li>
           </ul>
         </div>
       </div>
@@ -130,8 +130,8 @@
   <section id="simulator" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">02 // FINITE STATE MACHINE &amp; EXPO DEMO</span>
-        <h2>Interactive Deal &amp; FSM Walkthrough</h2>
+        <span class="section-tag">02 // FINITE STATE MACHINE + EXPO DEMO</span>
+        <h2>Interactive Deal and FSM Walkthrough</h2>
         <p>Step through our live EECS 373 Expo demonstration sequence to see how the XMC4700 coordinates sensors, actuators, and recovery states.</p>
       </div>
 
@@ -149,50 +149,89 @@ Misdeal: step size  </pre>
           </div>
 
           <div class="table-radar">
-            <svg viewBox="0 0 360 220" class="radar-svg" aria-label="Poker table radar visualization">
+            <svg viewBox="0 0 360 220" class="radar-svg" id="radarSvg" aria-label="Animated poker table turret simulation">
               <!-- Table arc -->
               <ellipse cx="180" cy="195" rx="155" ry="135" fill="#0d261c" stroke="#1e4d38" stroke-width="2" />
               <ellipse cx="180" cy="195" rx="125" ry="105" fill="none" stroke="rgba(212,175,55,0.22)" stroke-dasharray="4 4" />
+
+              <!-- Community Board Card Slots (Flop / Turn / River) -->
+              <g id="boardZone" opacity="0.45">
+                <rect x="140" y="114" width="12" height="17" rx="2" fill="none" stroke="#334155" stroke-dasharray="2 2" />
+                <rect x="157" y="114" width="12" height="17" rx="2" fill="none" stroke="#334155" stroke-dasharray="2 2" />
+                <rect x="174" y="114" width="12" height="17" rx="2" fill="none" stroke="#334155" stroke-dasharray="2 2" />
+                <rect x="191" y="114" width="12" height="17" rx="2" fill="none" stroke="#334155" stroke-dasharray="2 2" />
+                <rect x="208" y="114" width="12" height="17" rx="2" fill="none" stroke="#334155" stroke-dasharray="2 2" />
+              </g>
+
+              <!-- Optional Bystander Node (shown during Step 3 scan) -->
+              <g id="bystanderNode" transform="translate(188, 56)" opacity="0">
+                <circle r="11" fill="#1e1b18" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 2" />
+                <text y="3" text-anchor="middle" fill="#fbbf24" font-size="8" font-family="JetBrains Mono">SKIP</text>
+              </g>
+
               <!-- Player Seats -->
               <g class="seat" id="seat1" transform="translate(55,145)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P1</text>
-                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-52&deg; | THUMB</text>
+                <text class="seat-sub" y="28" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono">-68&deg; | SEAT 1</text>
               </g>
               <g class="seat" id="seat2" transform="translate(125,82)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P2</text>
-                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">-18&deg; | THUMB</text>
+                <text class="seat-sub" y="-22" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono">-26&deg; | SEAT 2</text>
               </g>
               <g class="seat" id="seat3" transform="translate(235,82)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P3</text>
-                <text y="-22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+21&deg; | THUMB</text>
+                <text class="seat-sub" y="-22" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono">+26&deg; | SEAT 3</text>
               </g>
               <g class="seat" id="seat4" transform="translate(305,145)">
                 <circle r="16" fill="#16212e" stroke="#64748b" stroke-width="2" />
                 <text y="4" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">P4</text>
-                <text y="28" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">+55&deg; | SEAT 4</text>
+                <text class="seat-sub" y="28" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono">+68&deg; | SEAT 4</text>
               </g>
-              <!-- Aim beam -->
-              <line id="turretBeam" x1="180" y1="195" x2="180" y2="95" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
-              <!-- Turret Center -->
-              <circle cx="180" cy="195" r="22" fill="#111822" stroke="#d4af37" stroke-width="2.5" />
+
+              <!-- Dynamic Dealt & Flying Cards Layer -->
+              <g id="cardLayer"></g>
+
+              <!-- Rotating Turret Assembly (pivots around 180, 195) -->
+              <g id="turretGroup" transform="translate(180, 195) rotate(0)">
+                <!-- Camera FOV Cone (visible during CV scan) -->
+                <polygon id="fovCone" points="0,0 -38,-125 38,-125" fill="rgba(16, 185, 129, 0.14)" stroke="rgba(16, 185, 129, 0.35)" stroke-width="1" opacity="0" />
+                <!-- Aim Beam -->
+                <line id="turretBeam" x1="0" y1="-22" x2="0" y2="-112" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+                <!-- Card Shooter Barrel & Flywheel -->
+                <rect x="-8" y="-28" width="16" height="14" rx="3" fill="#1e293b" stroke="#d4af37" stroke-width="1.5" />
+                <circle cx="-5" cy="-21" r="2.2" fill="#38bdf8" />
+                <circle cx="5" cy="-21" r="2.2" fill="#38bdf8" />
+              </g>
+
+              <!-- Turret Hub (stays upright) -->
+              <circle cx="180" cy="195" r="20" fill="#111822" stroke="#d4af37" stroke-width="2.5" />
               <text x="180" y="199" text-anchor="middle" fill="#d4af37" font-size="10" font-weight="700" font-family="JetBrains Mono">ADC</text>
+
+              <!-- Live Status Pill inside Radar -->
+              <rect x="8" y="8" width="178" height="20" rx="4" fill="rgba(9,13,18,0.82)" stroke="#233042" />
+              <text id="radarHud" x="15" y="21" fill="#10b981" font-size="8.5" font-family="JetBrains Mono">TURRET: 0&deg; | READY</text>
             </svg>
           </div>
         </div>
 
         <div class="demo-right">
+          <div class="demo-run-bar">
+            <button class="run-all-btn" id="runAllBtn" type="button">&#9654; Run Full Sequence</button>
+            <span class="run-status mono" id="runStatus">Click any state or run the full FSM end-to-end</span>
+          </div>
+
           <div class="step-buttons" id="demoStepButtons">
             <button class="step-btn active" data-step="0">1. Align Turret</button>
             <button class="step-btn" data-step="1">2. Config Menu</button>
             <button class="step-btn" data-step="2">3. CV + Thumbs-Up</button>
-            <button class="step-btn" data-step="3">4. Mismatch / Interp</button>
-            <button class="step-btn" data-step="4">5. Load &amp; Deal</button>
+            <button class="step-btn" data-step="3">4. Confirm / Mismatch</button>
+            <button class="step-btn" data-step="4">5. Load + Deal</button>
             <button class="step-btn" data-step="5">6. Post-Deal Idle</button>
             <button class="step-btn" data-step="6">7. Flop / Turn / River</button>
-            <button class="step-btn" data-step="7">8. Next Hand &amp; Eject</button>
+            <button class="step-btn" data-step="7">8. Next Hand + Eject</button>
           </div>
 
           <div class="step-detail-card" id="stepDetailCard">
@@ -216,7 +255,7 @@ Misdeal: step size  </pre>
   <section id="architecture" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">03 // EMBEDDED ARCHITECTURE &amp; WIRING</span>
+        <span class="section-tag">03 // EMBEDDED ARCHITECTURE + WIRING</span>
         <h2>XMC4700 Relax Lite V1 Interconnect</h2>
         <p>Integrated subsystems across 3.3V CMOS logic, 5.0V peripherals, and 12V wall-powered motor rails.</p>
       </div>
@@ -226,8 +265,8 @@ Misdeal: step size  </pre>
         <svg viewBox="0 0 920 390" class="arch-svg" role="img" aria-label="Gambling ADC Hardware Block Diagram">
           <!-- Power Rail Header -->
           <rect x="20" y="16" width="880" height="58" rx="10" fill="#131b26" stroke="#263345" />
-          <text x="40" y="42" fill="#d4af37" font-family="JetBrains Mono" font-size="13" font-weight="700">POWER DISTRIBUTION: 12V &amp; 5V Wall-Powered DC Rails (Common Ground Bus)</text>
-          <text x="40" y="61" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">12V Motor Rail &rarr; HW-134A &amp; DBH-12V Drivers   |   5V Logic Rail &rarr; XMC4700, LCD, PAM8302 Amp   |   5V Pi Supply &rarr; RPi 5 + OV5647 Camera</text>
+          <text x="40" y="42" fill="#d4af37" font-family="JetBrains Mono" font-size="13" font-weight="700">POWER DISTRIBUTION: 12V and 5V Wall-Powered DC Rails (Common Ground Bus)</text>
+          <text x="40" y="61" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">12V Motor Rail &rarr; HW-134A + DBH-12V Drivers   |   5V Logic Rail &rarr; XMC4700, LCD, PAM8302 Amp   |   5V Pi Supply &rarr; RPi 5 + OV5647 Camera</text>
 
           <!-- Left Column: Vision & Inputs -->
           <rect x="20" y="96" width="250" height="82" rx="10" fill="#111822" stroke="#10b981" stroke-width="1.5" />
@@ -242,7 +281,7 @@ Misdeal: step size  </pre>
 
           <rect x="20" y="292" width="250" height="82" rx="10" fill="#111822" stroke="#94a3b8" stroke-width="1.2" />
           <text x="36" y="316" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12" font-weight="700">4&times; Tactile Pushbuttons</text>
-          <text x="36" y="334" fill="#cbd5e1" font-size="11">Up, Middle, Down &amp; Misdeal</text>
+          <text x="36" y="334" fill="#cbd5e1" font-size="11">Up, Middle, Down, and Misdeal</text>
           <text x="36" y="352" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P5.0/P5.2/P5.4/P5.6 &bull; 20ms Debounce</text>
 
           <!-- Center Core: XMC4700 -->
@@ -251,17 +290,17 @@ Misdeal: step size  </pre>
           <text x="460" y="168" text-anchor="middle" fill="#cbd5e1" font-size="11">Relax Lite Kit (ARM Cortex-M4F)</text>
           <line x1="355" y1="182" x2="565" y2="182" stroke="#2d3b4e" />
           <text x="355" y="204" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; 20-State Deterministic FSM</text>
-          <text x="355" y="224" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; USIC0/1 UART (115.2k 8E1 &amp; 57.6k)</text>
+          <text x="355" y="224" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; USIC0/1 UART (115.2k 8E1 / 57.6k)</text>
           <text x="355" y="244" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; CCU40.CC42 16 kHz Flywheel PWM</text>
           <text x="355" y="264" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; DAC0 + GPDMA0 8 kHz Audio</text>
-          <text x="355" y="284" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; 3.7:1 Gear &amp; Seat Interpolator</text>
+          <text x="355" y="284" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; 3.7:1 Gear + Seat Interpolator</text>
           <text x="355" y="304" fill="#94a3b8" font-family="JetBrains Mono" font-size="10.5">&bull; Edge-Triggered Button Polling</text>
           <text x="460" y="336" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="10">3.3V CMOS LOGIC DOMAIN</text>
 
           <!-- Right Column: Actuators & UI -->
           <rect x="650" y="96" width="250" height="82" rx="10" fill="#111822" stroke="#f59e0b" stroke-width="1.5" />
           <text x="666" y="120" fill="#f59e0b" font-family="JetBrains Mono" font-size="12" font-weight="700">HW-134A Steppers &times;2</text>
-          <text x="666" y="138" fill="#cbd5e1" font-size="11">Turret (3.7:1) &amp; Feeder (200-step)</text>
+          <text x="666" y="138" fill="#cbd5e1" font-size="11">Turret (3.7:1) + Feeder (200-step)</text>
           <text x="666" y="156" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">P1.0/1.1/1.8 &bull; P3.12/0.12/0.15</text>
 
           <rect x="650" y="194" width="250" height="82" rx="10" fill="#111822" stroke="#ef4444" stroke-width="1.5" />
@@ -289,9 +328,9 @@ Misdeal: step size  </pre>
       <div class="pinout-controls">
         <div class="filter-group" id="pinoutFilters">
           <button class="filter-chip active" data-filter="all">All Subsystems (9 Rows)</button>
-          <button class="filter-chip" data-filter="uart">RPi 5 &amp; Debug UART</button>
-          <button class="filter-chip" data-filter="motion">Steppers &amp; Flywheel</button>
-          <button class="filter-chip" data-filter="ui">LCD, Audio DMA &amp; Buttons</button>
+          <button class="filter-chip" data-filter="uart">RPi 5 + Debug UART</button>
+          <button class="filter-chip" data-filter="motion">Steppers + Flywheel</button>
+          <button class="filter-chip" data-filter="ui">LCD, Audio DMA + Buttons</button>
         </div>
       </div>
 
@@ -303,7 +342,7 @@ Misdeal: step size  </pre>
               <th>Device Pin</th>
               <th>XMC4700 Pin</th>
               <th>Peripheral / Config</th>
-              <th>Signal &amp; Engineering Notes</th>
+              <th>Signal and Engineering Notes</th>
             </tr>
           </thead>
           <tbody>
@@ -347,7 +386,7 @@ Misdeal: step size  </pre>
               <td class="mono">IN1 (Ch A) / IN2</td>
               <td class="mono">P0.13 (ALT3) / GND</td>
               <td class="mono">CCU40.CC42 (16 kHz)</td>
-              <td>3.3V PWM (&le;98% duty, 2.0 s ramp): 0.30 duty for Hold’em hole cards, 0.50 for Euchre &amp; board</td>
+              <td>3.3V PWM (&le;98% duty, 2.0 s ramp): 0.30 duty for Hold’em hole cards, 0.50 for Euchre and board</td>
             </tr>
             <tr data-cat="ui">
               <td><strong>Newhaven 20&times;4 LCD</strong></td>
@@ -357,7 +396,7 @@ Misdeal: step size  </pre>
               <td>3.3V UART 57600 8N1: <code>0xFE</code> escape commands + wrapped status menus</td>
             </tr>
             <tr data-cat="ui">
-              <td><strong>PAM8302 Amp &amp; Speaker</strong></td>
+              <td><strong>PAM8302 Amp + Speaker</strong></td>
               <td class="mono">A+ / A-</td>
               <td class="mono">P14.8 / AGND</td>
               <td class="mono">DAC0 Ch0 + GPDMA0 Ch0</td>
@@ -368,7 +407,7 @@ Misdeal: step size  </pre>
               <td class="mono">UP / MID / DOWN / MISDEAL</td>
               <td class="mono">P5.0, P5.2, P5.4, P5.6</td>
               <td class="mono">GPIO Pull-Up Input</td>
-              <td>Active-LOW switches with 20 ms debounce &amp; rising-edge detection (<code>buttons_read</code>)</td>
+              <td>Active-LOW switches with 20 ms debounce and rising-edge detection (<code>buttons_read</code>)</td>
             </tr>
           </tbody>
         </table>
@@ -381,7 +420,7 @@ Misdeal: step size  </pre>
     <div class="container">
       <div class="section-header">
         <span class="section-tag">04 // POWER ENGINEERING</span>
-        <h2>Wall-Powered Rails &amp; Power-Gating Strategy</h2>
+        <h2>Wall-Powered Rails and Power-Gating Strategy</h2>
         <p>The final rig runs directly off wall power for unlimited tabletop sessions, while firmware power-gating cuts idle draw and motor heating. Toggle our optimizations below to inspect active power draw.</p>
       </div>
 
@@ -389,7 +428,7 @@ Misdeal: step size  </pre>
         <div class="power-bars-card">
           <h3>Typical Power Share by Subsystem (17.75 W Full Load)</h3>
           <div class="bar-item">
-            <div class="bar-label"><span>Turret &amp; Feed Steppers (12V Rail)</span><span class="mono">7.22 W (40.7%)</span></div>
+            <div class="bar-label"><span>Turret and Feed Steppers (12V Rail)</span><span class="mono">7.22 W (40.7%)</span></div>
             <div class="bar-track"><div class="bar-fill gold-fill" style="width: 40.7%"></div></div>
           </div>
           <div class="bar-item">
@@ -405,7 +444,7 @@ Misdeal: step size  </pre>
             <div class="bar-track"><div class="bar-fill purple-fill" style="width: 7.4%"></div></div>
           </div>
           <div class="bar-item">
-            <div class="bar-label"><span>Regulation &amp; Conversion Overhead</span><span class="mono">1.08 W (6.1%)</span></div>
+            <div class="bar-label"><span>Regulation and Conversion Overhead</span><span class="mono">1.08 W (6.1%)</span></div>
             <div class="bar-track"><div class="bar-fill slate-fill" style="width: 6.1%"></div></div>
           </div>
           <div class="bar-item">
@@ -420,7 +459,7 @@ Misdeal: step size  </pre>
 
           <label class="toggle-row">
             <input type="checkbox" id="gatePi" checked />
-            <span><strong>RPi 5 Low-Power Mode Post-Scan:</strong> Stop camera &amp; CV inference when <code>enable=0</code> (-3.85 W avg)</span>
+            <span><strong>RPi 5 Low-Power Mode Post-Scan:</strong> Stop camera and CV inference when <code>enable=0</code> (-3.85 W avg)</span>
           </label>
           <label class="toggle-row">
             <input type="checkbox" id="gateSteppers" checked />
@@ -441,7 +480,7 @@ Misdeal: step size  </pre>
               <span class="readout-num mono emerald" id="runtimeOut">69.3%</span>
             </div>
           </div>
-          <div class="target-status pass" id="targetStatus">WALL-POWERED &amp; GATED: -12.30 W Idle Heat Reduction</div>
+          <div class="target-status pass" id="targetStatus">WALL-POWERED + GATED: -12.30 W Idle Heat Reduction</div>
         </div>
       </div>
     </div>
@@ -451,14 +490,14 @@ Misdeal: step size  </pre>
   <section id="media" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">05 // BENCH TESTING &amp; BUILD MEDIA</span>
-        <h2>Photos, Videos &amp; Schematics</h2>
+        <span class="section-tag">05 // BENCH TESTING + BUILD MEDIA</span>
+        <h2>Photos, Videos, and Schematics</h2>
       </div>
 
       <div class="filter-group" id="mediaFilters">
         <button class="filter-chip active" data-media="all">All Media (8)</button>
         <button class="filter-chip" data-media="video">Demo Videos (6)</button>
-        <button class="filter-chip" data-media="photo">Hardware &amp; Diagrams (2)</button>
+        <button class="filter-chip" data-media="photo">Hardware + Diagrams (2)</button>
       </div>
 
       <div class="media-grid" id="mediaGrid">
@@ -472,7 +511,7 @@ Misdeal: step size  </pre>
             <span class="media-badge mono">VIDEO &bull; M2/M3</span>
           </div>
           <div class="media-body">
-            <h4>Turret Rotation &amp; Live Card Dealing</h4>
+            <h4>Turret Rotation and Live Card Dealing</h4>
             <p>Integrated NEMA 17 turret aiming paired with the 3D-printed flywheel shooter dealing cards across multiple table angles.</p>
             <span class="file-ref mono">assets/media/turn_and_deal.mp4</span>
           </div>
@@ -504,7 +543,7 @@ Misdeal: step size  </pre>
             <span class="media-badge mono">VIDEO &bull; M2</span>
           </div>
           <div class="media-body">
-            <h4>20&times;4 LCD Menu &amp; FSM Navigation</h4>
+            <h4>20&times;4 LCD Menu and FSM Navigation</h4>
             <p>Game mode selection (Texas Hold’em vs. Euchre), player count configuration, and misdeal recovery states on the NHD-0420D3Z.</p>
             <span class="file-ref mono">assets/media/fsm_menu.mp4</span>
           </div>
@@ -520,7 +559,7 @@ Misdeal: step size  </pre>
             <span class="media-badge mono">VIDEO &bull; M2</span>
           </div>
           <div class="media-body">
-            <h4>DMA Audio &amp; Idle Taunt Sound Effects</h4>
+            <h4>DMA Audio and Idle Taunt Sound Effects</h4>
             <p>XMC4700 DAC0 driving the Adafruit PAM8302 Class-D amp and HiBox 3070-K speaker with 8 kHz DMA audio clips.</p>
             <span class="file-ref mono">assets/media/speaker_demo.mp4</span>
           </div>
@@ -552,7 +591,7 @@ Misdeal: step size  </pre>
             <span class="media-badge mono">VIDEO &bull; M1</span>
           </div>
           <div class="media-body">
-            <h4>LIDAR-07-100W Telemetry &amp; LCD Readout</h4>
+            <h4>LIDAR-07-100W Telemetry and LCD Readout</h4>
             <p>Real-time UART distance measurements displayed live on the 20&times;4 serial character LCD.</p>
             <span class="file-ref mono">assets/media/screen-menu-and-distance-sensor.mp4</span>
           </div>
@@ -569,7 +608,7 @@ Misdeal: step size  </pre>
             <span class="media-badge mono">PHOTO • M3</span>
           </div>
           <div class="media-body">
-            <h4>Assembled Turret, Shooter & RPi 5 Rig</h4>
+            <h4>Assembled Turret, Shooter, and RPi 5 Rig</h4>
             <p>Full mechanical stack featuring the 3D-printed shooter housing, 608ZZ bearings, Dash #330 O-rings, and side-mounted Raspberry Pi 5.</p>
             <span class="file-ref mono">assets/media/IMG_8388.jpg</span>
           </div>
@@ -581,7 +620,7 @@ Misdeal: step size  </pre>
             <img
               src="assets/media/soldered-board.jpg"
               onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22><rect width=%22640%22 height=%22360%22 fill=%22%230b1017%22/><text x=%2250%25%22 y=%2248%25%22 fill=%22%23d4af37%22 font-family=%22monospace%22 font-size=%2218%22 text-anchor=%22middle%22>Awaiting assets/media/soldered-board.jpg</text><text x=%2250%25%22 y=%2258%25%22 fill=%22%2394a3b8%22 font-family=%22monospace%22 font-size=%2213%22 text-anchor=%22middle%22>Upload soldered board photo to assets/media/</text></svg>';"
-              alt="Soldered Dual Stepper Driver &amp; Power Distribution Board"
+              alt="Soldered Dual Stepper Driver and Power Distribution Board"
             />
             <span class="media-badge mono">PHOTO &bull; BUILD</span>
           </div>
@@ -606,7 +645,7 @@ Misdeal: step size  </pre>
         <div class="timeline-item">
           <div class="timeline-date mono">OCT 28, 2026</div>
           <div class="timeline-content">
-            <h4>Revised Proposal &amp; Architecture Pivot</h4>
+            <h4>Revised Proposal and Architecture Pivot</h4>
             <p>Transitioned from discrete AI vision cameras to a Raspberry Pi 5 vision coprocessor over peer-to-peer 115200 baud UART, and designed the 3-rail power architecture (later migrated to wall power).</p>
           </div>
         </div>
@@ -620,15 +659,15 @@ Misdeal: step size  </pre>
         <div class="timeline-item">
           <div class="timeline-date mono">NOV 23, 2026</div>
           <div class="timeline-content">
-            <h4>Milestone 2 — Rotating Base &amp; CV Sweep</h4>
+            <h4>Milestone 2 — Rotating Base and CV Sweep</h4>
             <p>Integrated rotating turret with shooter head, implemented DMA audio driver for meme taunt sound effects, and validated full-rotation RPi 5 player face scanning.</p>
           </div>
         </div>
         <div class="timeline-item">
           <div class="timeline-date mono">DEC 02 – 09, 2026</div>
           <div class="timeline-content">
-            <h4>Milestone 3 &amp; Project Expo</h4>
-            <p>Added RPi low-power sleep state, player discrepancy handling states, multi-hand Texas Hold’em &amp; Euchre runouts, and finalized the protoboard wiring for the EECS 373 Expo.</p>
+            <h4>Milestone 3 and Project Expo</h4>
+            <p>Added RPi low-power sleep state, player discrepancy handling states, multi-hand Texas Hold’em and Euchre runouts, and finalized the protoboard wiring for the EECS 373 Expo.</p>
           </div>
         </div>
       </div>
@@ -641,36 +680,36 @@ Misdeal: step size  </pre>
       <div class="section-header">
         <span class="section-tag">07 // THE PUNTERS</span>
         <h2>Engineering Team</h2>
-        <p>University of Michigan &bull; Electrical Engineering &amp; Computer Science (EECS 373)</p>
+        <p>University of Michigan &bull; Electrical Engineering and Computer Science (EECS 373)</p>
       </div>
 
       <div class="cards-grid four-col">
         <div class="team-card">
           <div class="avatar mono">JH</div>
           <h3>Jun Hong</h3>
-          <div class="role">Motion Control &amp; Mechanical CAD</div>
-          <p>HW-134A NEMA 17 stepper drivers, planetary gearbox &amp; turret CAD mounts, IR break-beam sensor integration.</p>
+          <div class="role">Motion Control and Mechanical CAD</div>
+          <p>HW-134A NEMA 17 stepper drivers, planetary gearbox and turret CAD mounts, IR break-beam sensor integration.</p>
           <a href="mailto:junehong@umich.edu" class="email-link mono">junehong@umich.edu</a>
         </div>
         <div class="team-card">
           <div class="avatar mono">DS</div>
           <h3>David Shi</h3>
-          <div class="role">Shooter, Audio DMA &amp; LIDAR</div>
+          <div class="role">Shooter, Audio DMA, and LIDAR</div>
           <p>Flywheel card-launcher control, DMA 8 kHz audio driver, LIDAR-07-100W driver, moving dealer logic.</p>
           <a href="mailto:shidavid@umich.edu" class="email-link mono">shidavid@umich.edu</a>
         </div>
         <div class="team-card">
           <div class="avatar mono">MS</div>
           <h3>Mason Staszel</h3>
-          <div class="role">FSM Architecture, UI &amp; Power</div>
-          <p>Core finite state machine firmware, 20&times;4 LCD menu system, 12V/5V/3.3V wall power distribution &amp; XMC4700 pinout.</p>
+          <div class="role">FSM Architecture, UI, and Power</div>
+          <p>Core finite state machine firmware, 20&times;4 LCD menu system, 12V/5V/3.3V wall power distribution, and XMC4700 pinout.</p>
           <a href="mailto:staszelm@umich.edu" class="email-link mono">staszelm@umich.edu</a>
         </div>
         <div class="team-card">
           <div class="avatar mono">SW</div>
           <h3>Soren Walther</h3>
-          <div class="role">Computer Vision &amp; RPi 5 Host</div>
-          <p>Dual OV5647 camera pipeline, player scan &amp; discrepancy state machine, RPi boot &amp; low-power gating.</p>
+          <div class="role">Computer Vision and RPi 5 Host</div>
+          <p>Dual OV5647 camera pipeline, player scan and discrepancy state machine, RPi boot and low-power gating.</p>
           <a href="mailto:swalther@umich.edu" class="email-link mono">swalther@umich.edu</a>
         </div>
       </div>
@@ -689,6 +728,6 @@ Misdeal: step size  </pre>
     </div>
   </footer>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

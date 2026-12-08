@@ -435,6 +435,46 @@ code {
   display: block;
 }
 
+.demo-run-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.run-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--emerald);
+  color: #06130e;
+  border: 1px solid rgba(16, 185, 129, 0.7);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.run-all-btn:hover {
+  background: #34d399;
+  transform: translateY(-1px);
+}
+
+.run-all-btn.playing {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.run-status {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
 .step-buttons {
   display: flex;
   flex-wrap: wrap;
